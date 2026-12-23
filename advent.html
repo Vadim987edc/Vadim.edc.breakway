@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Адвент-календарь — Наш дивный мир</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b0810; color: #d8cfc2;
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.75; padding: 2rem 1.2rem;
+    max-width: 1000px; margin: 0 auto; min-height: 100vh;
+    background-image:
+      linear-gradient(rgba(11, 8, 16, 0.82), rgba(11, 8, 16, 0.92)),
+      url('background.jpg.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+  h1 { color: #b98aff; font-size: 2rem; margin-bottom: .5rem; }
+  .subtitle { color: #8a7a9a; font-style: italic; margin-bottom: 2rem; }
+  .stamp {
+    position: fixed; top: 1rem; right: 1rem;
+    border: 2px solid #8b2b2b; color: #c34a4a;
+    padding: .2rem .6rem; font-size: .75rem;
+    letter-spacing: .15em; transform: rotate(8deg);
+    opacity: .7; font-family: monospace; z-index: 10;
+  }
+  .btn {
+    color: #b98aff; text-decoration: none;
+    border: 1px solid #3a2c4a; padding: .5rem .9rem;
+    border-radius: 4px; background: rgba(185,138,255,0.06);
+    display: inline-block; margin-bottom: 1.5rem;
+  }
+  .btn:hover { background: rgba(185,138,255,0.18); }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .door {
+    aspect-ratio: 1 / 1;
+    background: rgba(22, 16, 30, 0.85);
+    border: 1px solid #3a2c4a;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: #b98aff;
+    cursor: pointer;
+    transition: 0.2s;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: .3rem;
+  }
+  .door:hover {
+    background: rgba(185, 138, 255, 0.15);
+    box-shadow: 0 0 18px rgba(185, 138, 255, 0.4);
+    transform: scale(1.04);
+  }
+  .door.opened {
+    background: rgba(139, 43, 43, 0.25);
+    color: #d8cfc2;
+    font-size: 1rem;
+    cursor: default;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+  }
+  .door.opened:hover { transform: none; box-shadow: inset 0 0 20px rgba(0,0,0,0.6); }
+  .door.locked {
+    background: rgba(16, 12, 22, 0.9);
+    color: #6b5f7a;
+    cursor: not-allowed;
+    font-size: .85rem;
+    border-style: dashed;
+  }
+  .door.locked:hover { transform: none; box-shadow: none; background: rgba(16,12,22,0.9); }
+
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(5, 3, 8, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 1rem;
+  }
+  .modal-bg.active { display: flex; }
+  .modal {
+    background: #16101e;
+    border: 1px solid #3a2c4a;
+    border-radius: 10px;
+    max-width: 560px;
+    width: 100%;
+    padding: 2rem;
+    box-shadow: 0 0 40px rgba(185, 138, 255, 0.25);
+    position: relative;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal h2 { color: #b98aff; margin-bottom: 1rem; font-size: 1.4rem; }
+  .modal p { margin-bottom: 1rem; }
+  .modal-close {
+    position: absolute; top: .8rem; right: 1rem;
+    background: none; border: none;
+    color: #8a7a9a; font-size: 1.5rem; cursor: pointer;
+  }
+  .modal-close:hover { color: #b98aff; }
+  .choice-btn {
+    display: block; width: 100%;
+    margin: .5rem 0; padding: .7rem 1rem;
+    background: rgba(185,138,255,0.1);
+    border: 1px solid #3a2c4a;
+    color: #e0d2ff; font-family: inherit; font-size: 1rem;
+    border-radius: 6px; cursor: pointer; text-align: left;
+  }
+  .choice-btn:hover { background: rgba(185,138,255,0.25); }
+  .result-text {
+    color: #b98aff; font-style: italic;
+    margin-top: 1rem; padding-top: 1rem;
+    border-top: 1px dashed #3a2c4a;
+  }
+  footer {
+    margin-top: 3rem; border-top: 1px solid #2a2035;
+    padding-top: 1rem; color: #6b5f7a;
+    font-size: .85rem; font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="stamp">СЕКРЕТНО</div>
+
+<a class="btn" href="index.html">← На главную</a>
+
+<h1>Адвент-календарь</h1>
+<p class="subtitle">24 секрета из мира Варётанны</p>
+
+<div class="calendar" id="calendar"></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h2 id="modalTitle"></h2>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<footer>
+  <p>Материалы дела. Распространению не подлежит.</p>
+</footer>
+
+<script>
+const DAYS = [
+  // День 1
+  {
+    text: `Гродно. Город, из которого они всё-таки вырвались. Не герои — просто те, кому было нечего терять. Улицы, по которым уже не пройти, окна, за которыми люди ждут, что это когда-нибудь кончится. Егор и Варётанна уезжают. Потому что оставаться в запертом городе — значит медленно сдохнуть.`
+  },
+  // День 2
+  {
+    text: `Представь: ты в багажнике старой «восьмёрки», впереди пустая трасса, а взять можно только одну вещь.`,
+    choices: [
+      { label: 'Автомат', result: 'Егор бы одобрил. Стрелять — так стрелять.' },
+      { label: 'Печенье', result: 'Варётанна бы усмехнулась. И всё равно бы его съела.' }
+    ]
+  },
+  // День 3
+  {
+    text: `А вот тут — то, чего в тексте нет. Улица Советская. Центр. Где-то у ограждений. Именно здесь Егор должен был встретить Варётанну — уже после того, как чуть не погиб в битве. Так было в самом начале. Но на Советской её бы давно убили. Поэтому в финальной версии он находит её в здании, где на неё напал инвексер. Клик по точке на карте — и ты увидишь сцену, которой не было.`
+  },
+  // День 4
+  {
+    text: `Идея для начала этой истории пришла с канала MyNeosha. Там был сюжет, который меня зацепил: после начала апокалипсиса люди не смогли выйти из дома — дверь просто заварили. И они решили объединиться всем подъездом, чтобы выжить в этой страшной ситуации. Я вдохновился этим и переделал под нашу историю — запертый город, запертые подъезды, люди, которые держатся друг за друга, потому что больше не за что.`
+  },
+  // День 5
+  {
+    text: `Трасса. Пустая до неприличия. Ни машин, ни людей, ни даже птиц — только серый асфальт, потрескавшийся от времени, и лес по обе стороны, который с каждым километром становится всё темнее. А небо — странное, липкое, фиолетовое, будто кто-то разлил по нему чернила и они медленно засыхают. Егор сжимает руль так, что костяшки белеют. Варётанна сидит рядом, поджав ноги, и смотрит в окно. Они едут. Куда — знают только примерно.`
+  },
+  // День 6
+  {
+    text: `Багажник. Куча тряпок, провода, пустая канистра, обломок зеркала — а карты нет. Егор орёт на багажник, называет это «конструктивным диалогом с техникой», а Варётанна молча открывает бардачок и достаёт карту, сложенную вчетверо. Она лежала там всё это время. Он рвёт вещи, она стоит рядом, захлопывает крышку и прищемляет ему палец. А потом он смеётся. Коротко, хрипло, почти истерично.`
+  },
+  // День 7
+  {
+    text: `Пасхалка. Канесик не должен был погибнуть. По идее он должен был выжить — и потом встретиться Егору и Варётанне где-то на пересечении четвёртой и пятой глав. Они должны были его найти. Но в итоге я решил, что он всё-таки погибнет — чтобы не было неожиданных поворотов, которые здесь нафиг не нужны, и чтобы Канесик не играл никакой роли в будущем.`
+  },
+  // День 8
+  {
+    text: `История создания. Этот блок вырос из картинки — из клипа на песню Forever от Martin Garrix и Matisse & Sadko. Там мужик едет по безлюдной дороге между горами, вокруг — всякая вот эта бурда, и ощущение такое, будто он один на всей планете. Вот эта картинка и легла в основу: пустая трасса, фиолетовое небо, лес, который темнеет с каждым километром, и двое, которые едут, потому что больше некуда.`
+  }
+];
+    // День 9
+  {
+    text: `Заправка. Две колонки: одна перевёрнута, вторая целая, но обгоревшая по краям. Стёкла в магазине выбиты, потолок обвалился, пахнет гарью и чем-то кислым. Егор дёргает шланг, проверяет пистолет, нажимает на рычаг — бензин пошёл. «Жидкости ещё есть». Варётанна уходит внутрь и возвращается с печеньем, тушёнкой, водой и старой аптечкой. А потом из-за угла выходят инвексеры. Трое. Их кристаллы мерцают в тусклом свете.`
+  },
+  // День 10
+  {
+    text: `Из магазина можно унести только одну вещь.`,
+    choices: [
+      { label: 'Печенье', result: 'Варётанна бы усмехнулась. И всё равно бы его съела.' },
+      { label: 'Тушёнка', result: 'Егор бы одобрил. Сытый солдат — хороший солдат.' },
+      { label: 'Аптечка', result: 'Пригодится, если палец снова прищемит.' }
+    ]
+  },
+  // День 11
+  {
+    text: `Пасхалка. Инвексеры не всегда назывались инвексерами. В раннем варианте это были просто зомби — но потом я понял, что это не зомби, а другая, инопланетная раса, и им нужно было своё название. Так появились инвексеры. Старое слово осталось только в черновике, куда я больше не заглядываю.`
+  },
+  // День 12
+  {
+    text: `История создания. Погоня пришла из MyNeosha — того же канала, о котором я говорил в самом начале. Там был момент, где люди убегают от гигантского монстра, который пытается их убить. Они убежали. Вот эта сцена и легла в основу погони от инвексеров.`
+  },
+  // День 13
+  {
+    text: `Блокпост. Разрушенный, сгоревший, с мешками песка и разбросанными гильзами. Сгоревшая бронетехника, обгоревшие обломки — и ни одного живого человека. Егор глушит мотор и выходит. «Они уже и здесь». Варётанна встаёт рядом. Ветер тянет запахом гари и остывшего пепла. Возвращаться нельзя. Остаётся только вперёд.`
+  },
+  // День 14
+  {
+    text: `Перед тобой тот же блокпост. Обходишь стороной или проверяешь, что осталось?`,
+    choices: [
+      { label: 'Обойти стороной', result: 'Осторожность — не трусость. Но иногда именно в мусоре лежит то, что спасёт жизнь.' },
+      { label: 'Проверить, что осталось', result: 'Любопытство — двигатель выживания. Или его могила. Тут уж как повезёт.' }
+    ]
+  },
+  // День 15
+  {
+    text: `Пасхалка. На блокпосту есть надпись, которой нет в тексте. Кто-то из тех, кто держал оборону, оставил на мешке с песком короткую фразу — «Ну нахуй этот мир, я устал». Зло, коротко, без пафоса. В финальную версию она не вошла — я тогда не думал, что захочу перейти к серьёзным темам в этой истории.`
+  },
+  // День 16
+  {
+    text: `История создания. Почему Польша? Потому что я выбрал её как перевалочный пункт — блокпост, граница, дальше Париж. Не абстрактная граница, а место, через которое реально проезжаешь. Отсюда и «Это Польша. Мы пересекли границу» — не радость, а констатация.`
+  },
+    // День 17
+  {
+    text: `Бункер. Старое серое строение, вросшее в землю, обросшее мхом и плющом. Металлическая дверь, запертая изнутри. Егор стучит: три раза, пауза, ещё два. Тишина. Потом глухой голос: «Кто там?» — «Свои!» — «Сколько вас?» — «Двое». Лязг замков, скрип тяжёлой двери — и в проёме коренастый человек с сединой на висках. Окулеле. «Я здесь за главного».`
+  },
+  // День 18
+  {
+    text: `С кем ты садишься есть суп?`,
+    choices: [
+      { label: 'С Буяком', result: 'Он чинит всё, что можно починить. Молчаливый, надёжный. С ним спокойно.' },
+      { label: 'С Татыржином', result: 'Он бегает и говорит без остановки. С ним не соскучишься.' }
+    ]
+  },
+  // День 19
+  {
+    text: `Солодухин не говорит. Но он смотрит внимательно. Раньше я хотел раскрыть его, сделать одним из главных героев, но в итоге решил, что он просто убежит в лес. Так что не бойся, если он пойдёт за тобой. Он так привык.`
+  },
+  // День 20
+  {
+    text: `Идея бункера взята из короткометражек про ядерную войну. Не из одного фильма — из ощущения, которое они оставляют: бетон, лампы, гул вентиляции, люди, которые сидят в углах и молчат. Мне хотелось перенести это ощущение в нашу историю — и вот появился бункер, Окулеле и все остальные.`
+  },
+  // День 21
+  {
+    text: `Суп. Простой, жидкий, но горячий. Первый за несколько дней. Егор берёт ложку — она тёплая. Они едят молча. Варётанна спрашивает: «Как думаешь, мы выдержим?» Егор кладёт ложку, смотрит на неё, потом на стены бункера, на людей в углах, на свет ламп, на холод, который всё равно пробирает до костей. «Должны. У нас нет выбора».`
+  },
+  // День 22
+  {
+    text: `Ночь в бункере. Егор не спит — мешают чужие голоса, редкий кашель, металлический гул вентиляции. Варётанна вздрагивает во сне, но не просыпается. Он сидит рядом, слушает, как в груди у неё бьётся сердце, и смотрит в потолок. А ты бы что сделал в такую ночь?`,
+    choices: [
+      { label: 'Разбудил бы её', result: 'Иногда нужно просто поговорить, чтобы стало легче.' },
+      { label: 'Дал бы поспать', result: 'Сон — единственное убежище, которое у неё осталось.' }
+    ]
+  },
+  // День 23
+  {
+    text: `Пасхалка. В бункере есть отсек, куда не пускают никого. Даже своих. Окулеле говорит, что там генератор, но генератор стоит в другом месте — Буяк его чинит каждую неделю. Что в отсеке — в тексте не сказано. Я хотел оставить там пасхалку про длинные огурцы, но передумал. Так что не заглядывай. Или загляни — но потом не говори, что я не предупреждал.`
+  },
+  // День 24
+  {
+    text: `История создания. Изначально финал задумывался совсем другим. Я думал сделать так, чтобы все просто умерли — и инвексеры, и земля, и всё на свете. Чтобы вселенная осталась буквально голая: все повымирали из-за долгой истощённой войны, и никто не победил. Но этот финал показался слишком мрачным и слишком тупорогим. А тот, который получился в итоге, — он нормальный, хороший. Так что вопросов быть не должно.`
+  }
+];
+
+// День 25 — заглушка
+const LOCKED_DAY = 25;
+
+const calendar = document.getElementById('calendar');
+
+// Рендер 24 дверей
+DAYS.forEach((day, index) => {
+  const door = document.createElement('div');
+  door.className = 'door';
+  door.textContent = index + 1;
+  door.onclick = () => openDay(index, door);
+  calendar.appendChild(door);
+});
+
+// Рендер 25-й двери-заглушки
+const lockedDoor = document.createElement('div');
+lockedDoor.className = 'door locked';
+lockedDoor.innerHTML = '25<br><small>🔒 в разработке</small>';
+lockedDoor.onclick = () => alert('День 25 ещё в разработке. Скоро...');
+calendar.appendChild(lockedDoor);
+
+function openDay(index, el) {
+  if (el.classList.contains('opened')) return;
+  el.classList.add('opened');
+  el.textContent = '★';
+
+  const day = DAYS[index];
+  document.getElementById('modalTitle').textContent = 'День ' + (index + 1);
+
+  const content = document.getElementById('modalContent');
+  content.innerHTML = '';
+
+  const p = document.createElement('p');
+  p.textContent = day.text;
+  content.appendChild(p);
+
+  if (day.choices) {
+    day.choices.forEach(choice => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = choice.label;
+      btn.onclick = () => {
+        content.innerHTML = '';
+        const p2 = document.createElement('p');
+        p2.textContent = day.text;
+        content.appendChild(p2);
+        const res = document.createElement('div');
+        res.className = 'result-text';
+        res.textContent = choice.result;
+        content.appendChild(res);
+      };
+      content.appendChild(btn);
+    });
+  }
+
+  document.getElementById('modalBg').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('active');
+}
+
+document.getElementById('modalBg').onclick = (e) => {
+  if (e.target.id === 'modalBg') closeModal();
+};
+</script>
+</body>
+</html>
