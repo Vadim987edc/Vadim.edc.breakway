@@ -365,7 +365,7 @@ const music = document.getElementById('bgMusic');
 const musicBtn = document.getElementById('musicBtn');
 musicBtn.onclick = () => {
   if (music.paused) {
-    music.play();
+music.play().catch(() => {});
     musicBtn.textContent = '🔇 Выключить музыку';
   } else {
     music.pause();
