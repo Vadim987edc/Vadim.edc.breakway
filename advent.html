@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Адвент-календарь — Наш дивный мир</title>
+<title>Ивент-календарь — Наш дивный мир</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -32,53 +32,78 @@
     border: 1px solid #3a2c4a; padding: .5rem .9rem;
     border-radius: 4px; background: rgba(185,138,255,0.06);
     display: inline-block; margin-bottom: 1.5rem;
+    cursor: pointer; font-family: inherit; font-size: 1rem;
   }
   .btn:hover { background: rgba(185,138,255,0.18); }
 
   .calendar {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1.2rem;
     margin: 2rem 0;
   }
+
   .door {
     aspect-ratio: 1 / 1;
-    background: rgba(22, 16, 30, 0.85);
-    border: 1px solid #3a2c4a;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-image: url('gift.png.png');
     border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    color: #b98aff;
     cursor: pointer;
     transition: 0.2s;
     position: relative;
-    overflow: hidden;
-    text-align: center;
-    padding: .3rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: .3rem;
+    filter: drop-shadow(0 0 6px rgba(185,138,255,0.25));
   }
-  .door:hover {
-    background: rgba(185, 138, 255, 0.15);
-    box-shadow: 0 0 18px rgba(185, 138, 255, 0.4);
-    transform: scale(1.04);
+  .door .num {
+    color: #e0d2ff;
+    font-size: 1.1rem;
+    background: rgba(11, 8, 16, 0.75);
+    padding: 0 .45rem;
+    border-radius: 6px;
+    border: 1px solid #3a2c4a;
+  }
+  .door:hover:not(.locked):not(.opened) {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 16px rgba(185,138,255,0.7));
   }
   .door.opened {
-    background: rgba(139, 43, 43, 0.25);
-    color: #d8cfc2;
-    font-size: 1rem;
+    opacity: 0.45;
     cursor: default;
-    box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
   }
-  .door.opened:hover { transform: none; box-shadow: inset 0 0 20px rgba(0,0,0,0.6); }
+  .door.opened .num::after { content: ' ★'; color: #b98aff; }
   .door.locked {
-    background: rgba(16, 12, 22, 0.9);
-    color: #6b5f7a;
+    opacity: 0.35;
     cursor: not-allowed;
-    font-size: .85rem;
-    border-style: dashed;
   }
-  .door.locked:hover { transform: none; box-shadow: none; background: rgba(16,12,22,0.9); }
+  .door.locked .num::after { content: ' 🔒'; }
+  .door.locked:hover { transform: none; filter: drop-shadow(0 0 6px rgba(185,138,255,0.25)); }
+
+  .locked-screen {
+    text-align: center;
+    margin-top: 2rem;
+  }
+  .locked-screen img {
+    max-width: 320px; width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 0 40px rgba(185,138,255,0.35);
+  }
+  .timer {
+    margin-top: 1.5rem;
+    font-size: 2rem;
+    color: #b98aff;
+    font-family: monospace;
+    letter-spacing: .1em;
+  }
+  .locked-text {
+    margin-top: 1rem;
+    color: #8a7a9a;
+    font-style: italic;
+  }
 
   .modal-bg {
     position: fixed; inset: 0;
@@ -124,6 +149,13 @@
     margin-top: 1rem; padding-top: 1rem;
     border-top: 1px dashed #3a2c4a;
   }
+
+  .music-btn {
+    position: fixed;
+    bottom: 1rem; right: 1rem;
+    z-index: 50;
+  }
+
   footer {
     margin-top: 3rem; border-top: 1px solid #2a2035;
     padding-top: 1rem; color: #6b5f7a;
@@ -136,8 +168,8 @@
 
 <a class="btn" href="index.html">← На главную</a>
 
-<h1>Адвент-календарь</h1>
-<p class="subtitle">24 секрета из мира Варётанны</p>
+<h1>Ивент-календарь</h1>
+<p class="subtitle">25 секретов из мира Варётанны</p>
 
 <div class="calendar" id="calendar"></div>
 
@@ -148,6 +180,13 @@
     <div id="modalContent"></div>
   </div>
 </div>
+
+<audio id="bgMusic" loop>
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+</audio>
+<button id="musicBtn" class="btn music-btn">🔊 Включить музыку</button>
 
 <footer>
   <p>Материалы дела. Распространению не подлежит.</p>
@@ -189,7 +228,7 @@ const DAYS = [
   { text: `Солодухин не говорит. Но он смотрит внимательно. Раньше я хотел раскрыть его, сделать одним из главных героев, но в итоге решил, что он просто убежит в лес. Так что не бойся, если он пойдёт за тобой. Он так привык.` },
   { text: `Идея бункера взята из короткометражек про ядерную войну. Не из одного фильма — из ощущения, которое они оставляют: бетон, лампы, гул вентиляции, люди, которые сидят в углах и молчат. Мне хотелось перенести это ощущение в нашу историю — и вот появился бункер, Окулеле и все остальные.` },
   { text: `Суп. Простой, жидкий, но горячий. Первый за несколько дней. Егор берёт ложку — она тёплая. Они едят молча. Варётанна спрашивает: «Как думаешь, мы выдержим?» Егор кладёт ложку, смотрит на неё, потом на стены бункера, на людей в углах, на свет ламп, на холод, который всё равно пробирает до костей. «Должны. У нас нет выбора».` },
-{ text: `Ночь в бункере... А ты бы что сделал в такую ночь?`, choices: [
+  { text: `Ночь в бункере. Егор не спит — мешают чужие голоса, редкий кашель, металлический гул вентиляции. Варётанна вздрагивает во сне, но не просыпается. Он сидит рядом, слушает, как в груди у неё бьётся сердце, и смотрит в потолок. А ты бы что сделал в такую ночь?`, choices: [
       { label: 'Разбудил бы её', result: 'Иногда нужно просто поговорить, чтобы стало легче.' },
       { label: 'Дал бы поспать', result: 'Сон — единственное убежище, которое у неё осталось.' }
   ] },
@@ -197,26 +236,90 @@ const DAYS = [
   { text: `История создания. Изначально финал задумывался совсем другим. Я думал сделать так, чтобы все просто умерли — и инвексеры, и земля, и всё на свете. Чтобы вселенная осталась буквально голая: все повымирали из-за долгой истощённой войны, и никто не победил. Но этот финал показался слишком мрачным и слишком тупорогим. А тот, который получился в итоге, — он нормальный, хороший. Так что вопросов быть не должно.` }
 ];
 
+// Старт — 25 декабря
+const START_DATE = new Date(new Date().getFullYear(), 11, 25, 0, 0, 0);
+
 const calendar = document.getElementById('calendar');
+const subtitle = document.querySelector('.subtitle');
+let timerInterval = null;
 
-DAYS.forEach((day, index) => {
-  const door = document.createElement('div');
-  door.className = 'door';
-  door.textContent = index + 1;
-  door.onclick = () => openDay(index, door);
-  calendar.appendChild(door);
-});
+function getOpenCount() {
+  const now = new Date();
+  if (now < START_DATE) return 0;
+  const diffMs = now - START_DATE;
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  return Math.min(diffDays + 1, 24);
+}
 
-const lockedDoor = document.createElement('div');
-lockedDoor.className = 'door locked';
-lockedDoor.innerHTML = '25<br><small>🔒 в разработке</small>';
-lockedDoor.onclick = () => alert('День 25 ещё в разработке. Скоро...');
-calendar.appendChild(lockedDoor);
+function renderLocked() {
+  subtitle.textContent = 'Календарь откроется 25 декабря';
+  calendar.innerHTML = '';
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'locked-screen';
+  wrapper.innerHTML = `
+    <img src="gift.png.png" alt="Подарок">
+    <div class="timer" id="timer">00:00:00</div>
+    <p class="locked-text">До открытия первого окна...</p>
+  `;
+  calendar.appendChild(wrapper);
+
+  updateTimer();
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+  const timerEl = document.getElementById('timer');
+  if (!timerEl) return;
+  const now = new Date();
+  let diff = START_DATE - now;
+  if (diff <= 0) {
+    clearInterval(timerInterval);
+    renderCalendar();
+    return;
+  }
+  const totalSec = Math.floor(diff / 1000);
+  const hours = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  timerEl.textContent =
+    String(hours).padStart(2, '0') + ':' +
+    String(mins).padStart(2, '0') + ':' +
+    String(secs).padStart(2, '0');
+}
+
+function renderCalendar() {
+  subtitle.textContent = '25 секретов из мира Варётанны';
+  calendar.innerHTML = '';
+  const openCount = getOpenCount();
+
+  DAYS.forEach((day, index) => {
+    const door = document.createElement('div');
+    door.className = 'door';
+    door.innerHTML = `<span class="num">${index + 1}</span>`;
+
+    if (index < openCount) {
+      door.onclick = () => openDay(index, door);
+    } else {
+      door.classList.add('locked');
+      door.onclick = () => alert('Это окно ещё закрыто. Откроется в свой день.');
+    }
+
+    calendar.appendChild(door);
+  });
+
+  // 25-я коробка — заглушка
+  const lockedDoor = document.createElement('div');
+  lockedDoor.className = 'door locked';
+  lockedDoor.innerHTML = `<span class="num">25 🔒</span>`;
+  lockedDoor.onclick = () => alert('День 25 ещё в разработке. Скоро...');
+  calendar.appendChild(lockedDoor);
+}
 
 function openDay(index, el) {
-  if (el.classList.contains('opened')) return;
-  el.classList.add('opened');
-  el.textContent = '★';
+  if (!el.classList.contains('opened')) {
+    el.classList.add('opened');
+  }
 
   const day = DAYS[index];
   document.getElementById('modalTitle').textContent = 'День ' + (index + 1);
@@ -257,6 +360,27 @@ function closeModal() {
 document.getElementById('modalBg').onclick = (e) => {
   if (e.target.id === 'modalBg') closeModal();
 };
+
+// Музыка
+const music = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+musicBtn.onclick = () => {
+  if (music.paused) {
+    music.play();
+    musicBtn.textContent = '🔇 Выключить музыку';
+  } else {
+    music.pause();
+    musicBtn.textContent = '🔊 Включить музыку';
+  }
+};
+
+// Старт
+const now = new Date();
+if (now < START_DATE) {
+  renderLocked();
+} else {
+  renderCalendar();
+}
 </script>
 </body>
 </html>
