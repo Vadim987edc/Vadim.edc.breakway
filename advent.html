@@ -244,6 +244,7 @@ const subtitle = document.querySelector('.subtitle');
 let timerInterval = null;
 
 function getOpenCount() {
+  if (new URLSearchParams(window.location.search).has('preview')) return 24;
   const now = new Date();
   if (now < START_DATE) return 0;
   const diffMs = now - START_DATE;
@@ -375,8 +376,10 @@ musicBtn.onclick = () => {
 };
 
 // Старт
+// Старт
+const previewMode = new URLSearchParams(window.location.search).has('preview');
 const now = new Date();
-if (now < START_DATE) {
+if (now < START_DATE && !previewMode) {
   renderLocked();
 } else {
   renderCalendar();
