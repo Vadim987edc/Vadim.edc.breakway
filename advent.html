@@ -274,7 +274,12 @@ function renderCalendar() {
   const lockedDoor = document.createElement('div');
   lockedDoor.className = 'door';
   lockedDoor.innerHTML = `<span class="num">25</span>`;
-  lockedDoor.onclick = () => openDay25(lockedDoor);
+    if (openCount >= 24) {
+    lockedDoor.onclick = () => openDay25(lockedDoor);
+  } else {
+    lockedDoor.classList.add('locked');
+    lockedDoor.onclick = () => alert('25-й день откроется, когда будут доступны все 24 окна.');
+  }
   calendar.appendChild(lockedDoor);
 }
 
@@ -357,9 +362,9 @@ function openDay25(el) {
   }
   update();
   timer25 = setInterval(update, 1000);
-  document.getElementById('modalBg').classList.add('active');
-}
-
+360  document.getElementById('modalBg').classList.add('active');
+361  }
+362  }
 const previewMode = new URLSearchParams(window.location.search).has('preview');
 const now = new Date();
 if (now < START_DATE && !previewMode) {
