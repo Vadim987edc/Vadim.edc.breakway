@@ -72,15 +72,9 @@
     transform: scale(1.05);
     filter: drop-shadow(0 0 16px rgba(185,138,255,0.7));
   }
-  .door.opened {
-    opacity: 0.45;
-    cursor: default;
-  }
+  .door.opened { opacity: 0.45; cursor: default; }
   .door.opened .num::after { content: ' ★'; color: #b98aff; }
-  .door.locked {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
+  .door.locked { opacity: 0.35; cursor: not-allowed; }
   .door.locked .num::after { content: ' 🔒'; }
   .door.locked:hover { transform: none; filter: drop-shadow(0 0 6px rgba(185,138,255,0.25)); }
 
@@ -91,35 +85,24 @@
     box-shadow: 0 0 40px rgba(185,138,255,0.35);
   }
   .timer {
-    margin-top: 1.5rem;
-    font-size: 2rem;
-    color: #b98aff;
-    font-family: monospace;
-    letter-spacing: .1em;
+    margin-top: 1.5rem; font-size: 2rem; color: #b98aff;
+    font-family: monospace; letter-spacing: .1em;
   }
   .locked-text { margin-top: 1rem; color: #8a7a9a; font-style: italic; }
 
   .modal-bg {
     position: fixed; inset: 0;
     background: rgba(5, 3, 8, 0.88);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    padding: 1rem;
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 1rem;
   }
   .modal-bg.active { display: flex; }
   .modal {
-    background: #16101e;
-    border: 1px solid #3a2c4a;
-    border-radius: 10px;
-    max-width: 560px;
-    width: 100%;
+    background: #16101e; border: 1px solid #3a2c4a;
+    border-radius: 10px; max-width: 560px; width: 100%;
     padding: 2rem;
     box-shadow: 0 0 40px rgba(185, 138, 255, 0.25);
-    position: relative;
-    max-height: 85vh;
-    overflow-y: auto;
+    position: relative; max-height: 85vh; overflow-y: auto;
   }
   .modal h2 { color: #b98aff; margin-bottom: 1rem; font-size: 1.4rem; }
   .modal p { margin-bottom: 1rem; }
@@ -130,8 +113,7 @@
   }
   .modal-close:hover { color: #b98aff; }
   .choice-btn {
-    display: block; width: 100%;
-    margin: .5rem 0; padding: .7rem 1rem;
+    display: block; width: 100%; margin: .5rem 0; padding: .7rem 1rem;
     background: rgba(185,138,255,0.1);
     border: 1px solid #3a2c4a;
     color: #e0d2ff; font-family: inherit; font-size: 1rem;
