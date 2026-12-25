@@ -382,7 +382,7 @@ if (now < START_DATE && !previewMode) {
 } else {
   renderCalendar();
 }
- function openDay25(el) {
+function openDay25(el) {
   localStorage.setItem('event25_opened', 'true');
   if (!el.classList.contains('opened')) el.classList.add('opened');
 
@@ -390,6 +390,8 @@ if (now < START_DATE && !previewMode) {
   document.getElementById('modalTitle').textContent = 'До обновления осталось...';
   const content = document.getElementById('modalContent');
   content.innerHTML = '<div id="countdown25" style="font-size:2rem; color:#b98aff; font-family:monospace; text-align:center; margin-top:1rem;">00:00:00</div>';
+
+  let timer25;
 
   function update() {
     const elc = document.getElementById('countdown25');
@@ -408,10 +410,11 @@ if (now < START_DATE && !previewMode) {
     const sec = s % 60;
     elc.textContent = `${d}д ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
   }
+
   update();
-  const timer25 = setInterval(update, 1000);
+  timer25 = setInterval(update, 1000);
+
   document.getElementById('modalBg').classList.add('active');
-  }
 }
 </script>
 </body>
