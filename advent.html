@@ -374,7 +374,6 @@ music.play().catch(() => {});
 };
 
 // Старт
-// Старт
 const previewMode = new URLSearchParams(window.location.search).has('preview');
 const now = new Date();
 if (now < START_DATE && !previewMode) {
@@ -382,6 +381,7 @@ if (now < START_DATE && !previewMode) {
 } else {
   renderCalendar();
 }
+
 function openDay25(el) {
   localStorage.setItem('event25_opened', 'true');
   if (!el.classList.contains('opened')) el.classList.add('opened');
