@@ -170,27 +170,6 @@
 <a class="btn" href="index.html">← На главную</a>
 
 <h1>Ивент-календарь</h1>
-<p class="subtitle">25 секретов из мира Варётанны</p>
-
-<div class="calendar" id="calendar"></div>
-
-<div class="modal-bg" id="modalBg">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal()">×</button>
-    <h2 id="modalTitle"></h2>
-    <div id="modalContent"></div>
-  </div>
-</div>
-
-<audio id="bgMusic" loop preload="none">
-  <source src="music.mp3.mp3" type="audio/mpeg">
-</audio>
-<button id="musicBtn" class="btn music-btn">🔊 Включить музыку</button>
-
-<footer>
-  <p>Материалы дела. Распространению не подлежит.</p>
-</footer>
-
 <script>
 const DAYS = [
   { text: `Гродно. Город, из которого они всё-таки вырвались. Не герои — просто те, кому было нечего терять. Улицы, по которым уже не пройти, окна, за которыми люди ждут, что это когда-нибудь кончится. Егор и Варётанна уезжают. Потому что оставаться в запертом городе — значит медленно сдохнуть.` },
@@ -235,9 +214,7 @@ const DAYS = [
   { text: `История создания. Изначально финал задумывался совсем другим. Я думал сделать так, чтобы все просто умерли — и инвексеры, и земля, и всё на свете. Чтобы вселенная осталась буквально голая: все повымирали из-за долгой истощённой войны, и никто не победил. Но этот финал показался слишком мрачным и слишком тупорогим. А тот, который получился в итоге, — он нормальный, хороший. Так что вопросов быть не должно.` }
 ];
 
-// Старт — 25 декабря
 const START_DATE = new Date(new Date().getFullYear(), 11, 25, 0, 0, 0);
-
 const calendar = document.getElementById('calendar');
 const subtitle = document.querySelector('.subtitle');
 let timerInterval = null;
@@ -254,7 +231,6 @@ function getOpenCount() {
 function renderLocked() {
   subtitle.textContent = 'Календарь откроется 25 декабря';
   calendar.innerHTML = '';
-
   const wrapper = document.createElement('div');
   wrapper.className = 'locked-screen';
   wrapper.innerHTML = `
@@ -263,7 +239,6 @@ function renderLocked() {
     <p class="locked-text">До открытия первого окна...</p>
   `;
   calendar.appendChild(wrapper);
-
   updateTimer();
   timerInterval = setInterval(updateTimer, 1000);
 }
@@ -297,39 +272,31 @@ function renderCalendar() {
     const door = document.createElement('div');
     door.className = 'door';
     door.innerHTML = `<span class="num">${index + 1}</span>`;
-
     if (index < openCount) {
       door.onclick = () => openDay(index, door);
     } else {
       door.classList.add('locked');
       door.onclick = () => alert('Это окно ещё закрыто. Откроется в свой день.');
     }
-
     calendar.appendChild(door);
   });
 
-  // 25-я коробка — триггер обновления
   const lockedDoor = document.createElement('div');
   lockedDoor.className = 'door';
   lockedDoor.innerHTML = `<span class="num">25</span>`;
   lockedDoor.onclick = () => openDay25(lockedDoor);
   calendar.appendChild(lockedDoor);
+}
 
 function openDay(index, el) {
-  if (!el.classList.contains('opened')) {
-    el.classList.add('opened');
-  }
-
+  if (!el.classList.contains('opened')) el.classList.add('opened');
   const day = DAYS[index];
   document.getElementById('modalTitle').textContent = 'День ' + (index + 1);
-
   const content = document.getElementById('modalContent');
   content.innerHTML = '';
-
   const p = document.createElement('p');
   p.textContent = day.text;
   content.appendChild(p);
-
   if (day.choices) {
     day.choices.forEach(choice => {
       const btn = document.createElement('button');
@@ -348,7 +315,6 @@ function openDay(index, el) {
       content.appendChild(btn);
     });
   }
-
   document.getElementById('modalBg').classList.add('active');
 }
 
@@ -360,12 +326,11 @@ document.getElementById('modalBg').onclick = (e) => {
   if (e.target.id === 'modalBg') closeModal();
 };
 
-// Музыка
 const music = document.getElementById('bgMusic');
 const musicBtn = document.getElementById('musicBtn');
 musicBtn.onclick = () => {
   if (music.paused) {
-music.play().catch(() => {});
+    music.play().catch(() => {});
     musicBtn.textContent = '🔇 Выключить музыку';
   } else {
     music.pause();
@@ -373,26 +338,16 @@ music.play().catch(() => {});
   }
 };
 
-// Старт
-const previewMode = new URLSearchParams(window.location.search).has('preview');
-const now = new Date();
-if (now < START_DATE && !previewMode) {
-  renderLocked();
-} else {
-  renderCalendar();
-}
-
 function openDay25(el) {
   localStorage.setItem('event25_opened', 'true');
   if (!el.classList.contains('opened')) el.classList.add('opened');
 
-  const target = new Date(new Date().getFullYear(), 1, 1, 0, 0, 0); // 1 февраля
+  const target = new Date(new Date().getFullYear(), 1, 1, 0, 0, 0);
   document.getElementById('modalTitle').textContent = 'До обновления осталось...';
   const content = document.getElementById('modalContent');
   content.innerHTML = '<div id="countdown25" style="font-size:2rem; color:#b98aff; font-family:monospace; text-align:center; margin-top:1rem;">00:00:00</div>';
 
   let timer25;
-
   function update() {
     const elc = document.getElementById('countdown25');
     if (!elc) return;
@@ -410,11 +365,17 @@ function openDay25(el) {
     const sec = s % 60;
     elc.textContent = `${d}д ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
   }
-
   update();
   timer25 = setInterval(update, 1000);
-
   document.getElementById('modalBg').classList.add('active');
+}
+
+const previewMode = new URLSearchParams(window.location.search).has('preview');
+const now = new Date();
+if (now < START_DATE && !previewMode) {
+  renderLocked();
+} else {
+  renderCalendar();
 }
 </script>
 </body>
