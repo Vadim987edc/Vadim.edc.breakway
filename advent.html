@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
- <link rel="icon" href="data:,">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ивент-календарь — Наш дивный мир</title>
 <style>
@@ -84,10 +84,7 @@
   .door.locked .num::after { content: ' 🔒'; }
   .door.locked:hover { transform: none; filter: drop-shadow(0 0 6px rgba(185,138,255,0.25)); }
 
-  .locked-screen {
-    text-align: center;
-    margin-top: 2rem;
-  }
+  .locked-screen { text-align: center; margin-top: 2rem; }
   .locked-screen img {
     max-width: 320px; width: 100%;
     border-radius: 12px;
@@ -100,11 +97,7 @@
     font-family: monospace;
     letter-spacing: .1em;
   }
-  .locked-text {
-    margin-top: 1rem;
-    color: #8a7a9a;
-    font-style: italic;
-  }
+  .locked-text { margin-top: 1rem; color: #8a7a9a; font-style: italic; }
 
   .modal-bg {
     position: fixed; inset: 0;
@@ -150,13 +143,7 @@
     margin-top: 1rem; padding-top: 1rem;
     border-top: 1px dashed #3a2c4a;
   }
-
-  .music-btn {
-    position: fixed;
-    bottom: 1rem; right: 1rem;
-    z-index: 50;
-  }
-
+  .music-btn { position: fixed; bottom: 1rem; right: 1rem; z-index: 50; }
   footer {
     margin-top: 3rem; border-top: 1px solid #2a2035;
     padding-top: 1rem; color: #6b5f7a;
@@ -170,6 +157,27 @@
 <a class="btn" href="index.html">← На главную</a>
 
 <h1>Ивент-календарь</h1>
+<p class="subtitle">25 секретов из мира Варётанны</p>
+
+<div class="calendar" id="calendar"></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h2 id="modalTitle"></h2>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<audio id="bgMusic" loop preload="none">
+  <source src="music.mp3.mp3" type="audio/mpeg">
+</audio>
+<button id="musicBtn" class="btn music-btn">🔊 Включить музыку</button>
+
+<footer>
+  <p>Материалы дела. Распространению не подлежит.</p>
+</footer>
+
 <script>
 const DAYS = [
   { text: `Гродно. Город, из которого они всё-таки вырвались. Не герои — просто те, кому было нечего терять. Улицы, по которым уже не пройти, окна, за которыми люди ждут, что это когда-нибудь кончится. Егор и Варётанна уезжают. Потому что оставаться в запертом городе — значит медленно сдохнуть.` },
