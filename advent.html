@@ -308,13 +308,12 @@ function renderCalendar() {
     calendar.appendChild(door);
   });
 
-  // 25-я коробка — заглушка
+  // 25-я коробка — триггер обновления
   const lockedDoor = document.createElement('div');
-  lockedDoor.className = 'door locked';
-  lockedDoor.innerHTML = `<span class="num">25 🔒</span>`;
-  lockedDoor.onclick = () => alert('День 25 ещё в разработке. Скоро...');
+  lockedDoor.className = 'door';
+  lockedDoor.innerHTML = `<span class="num">25</span>`;
+  lockedDoor.onclick = () => openDay25(lockedDoor);
   calendar.appendChild(lockedDoor);
-}
 
 function openDay(index, el) {
   if (!el.classList.contains('opened')) {
@@ -382,6 +381,37 @@ if (now < START_DATE && !previewMode) {
   renderLocked();
 } else {
   renderCalendar();
+}
+ function openDay25(el) {
+  localStorage.setItem('event25_opened', 'true');
+  if (!el.classList.contains('opened')) el.classList.add('opened');
+
+  const target = new Date(new Date().getFullYear(), 1, 1, 0, 0, 0); // 1 февраля
+  document.getElementById('modalTitle').textContent = 'До обновления осталось...';
+  const content = document.getElementById('modalContent');
+  content.innerHTML = '<div id="countdown25" style="font-size:2rem; color:#b98aff; font-family:monospace; text-align:center; margin-top:1rem;">00:00:00</div>';
+
+  function update() {
+    const elc = document.getElementById('countdown25');
+    if (!elc) return;
+    const now = new Date();
+    let diff = target - now;
+    if (diff <= 0) {
+      elc.textContent = 'Обновление вышло!';
+      clearInterval(timer25);
+      return;
+    }
+    const s = Math.floor(diff / 1000);
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    elc.textContent = `${d}д ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+  update();
+  const timer25 = setInterval(update, 1000);
+
+  document.getElementById('modalBg').classList.add('active');
 }
 </script>
 </body>
