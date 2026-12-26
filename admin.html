@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генератор глав — Наш дивный мир</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b0810; color: #d8cfc2;
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.75; padding: 2rem 1.2rem;
+    max-width: 900px; margin: 0 auto; min-height: 100vh;
+    background-image:
+      linear-gradient(rgba(11, 8, 16, 0.85), rgba(11, 8, 16, 0.95)),
+      url('background.jpg.png');
+    background-size: cover; background-position: center; background-attachment: fixed;
+  }
+  h1 { color: #b98aff; font-size: 1.8rem; margin-bottom: .5rem; }
+  .subtitle { color: #8a7a9a; font-style: italic; margin-bottom: 2rem; }
+  label { display: block; color: #b98aff; margin-top: 1.2rem; margin-bottom: .3rem; font-size: .95rem; }
+  input, textarea {
+    width: 100%; padding: .7rem .9rem;
+    background: rgba(22, 16, 30, 0.9);
+    border: 1px solid #3a2c4a; border-radius: 6px;
+    color: #d8cfc2; font-family: inherit; font-size: 1rem;
+  }
+  textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
+  input:focus, textarea:focus { outline: none; border-color: #b98aff; box-shadow: 0 0 12px rgba(185,138,255,0.25); }
+  .btn {
+    color: #b98aff; text-decoration: none;
+    border: 1px solid #3a2c4a; padding: .6rem 1.1rem;
+    border-radius: 4px; background: rgba(185,138,255,0.08);
+    display: inline-block; margin: 1rem .5rem 0 0;
+    cursor: pointer; font-family: inherit; font-size: 1rem;
+  }
+  .btn:hover { background: rgba(185,138,255,0.2); }
+  .btn-main { background: rgba(185,138,255,0.22); border-color: #b98aff; }
+  .result-wrap { margin-top: 2rem; display: none; }
+  .result-wrap.visible { display: block; }
+  .result-label { color: #b98aff; margin-bottom: .5rem; }
+  pre#result {
+    white-space: pre-wrap; word-break: break-word;
+    background: #16101e; border: 1px solid #3a2c4a;
+    border-radius: 8px; padding: 1rem; font-size: .9rem;
+    line-height: 1.5; max-height: 400px; overflow-y: auto;
+    font-family: monospace; color: #d8cfc2;
+  }
+  .copied { color: #b98aff; font-style: italic; margin-top: .5rem; display: none; }
+  .copied.visible { display: block; }
+  footer { margin-top: 3rem; border-top: 1px solid #2a2035; padding-top: 1rem;
+    color: #6b5f7a; font-size: .85rem; font-style: italic; }
+</style>
+</head>
+<body>
+<a class="btn" href="index.html">← На главную</a>
+<h1>Генератор глав</h1>
+<p class="subtitle">Вставь текст — получи готовый HTML-код для вставки в историю</p>
+
+<label for="chapterTitle">Заголовок главы</label>
+<input id="chapterTitle" type="text" placeholder="Например: Часть 1, Глава 13">
+
+<label for="chapterText">Текст главы</label>
+<textarea id="chapterText" placeholder="Вставь сюда весь текст главы..."></textarea>
+
+<button class="btn btn-main" onclick="generate()">Сгенерировать HTML</button>
+<button class="btn" onclick="copyResult()">Скопировать код</button>
+
+<div class="result-wrap" id="resultWrap">
+  <div class="result-label">Готовый код (вставь в нужное место файла истории):</div>
+  <pre id="result"></pre>
+  <div class="copied" id="copiedMsg">Скопировано в буфер обмена ✓</div>
+</div>
+
+<footer>
+  <p>Служебная страница. Материалы дела. Распространению не подлежит.</p>
+</footer>
+
+<script>
+function generate() {
+  const title = document.getElementById('chapterTitle').value.trim();
+  const text = document.getElementById('chapterText').value.trim();
+
+  if (!title || !text) {
+    alert('Заполни и заголовок, и текст главы.');
+    return;
+  }
+
+  const safeTitle = title.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const safeText = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  const html = `<h3 class="chapter-title">${safeTitle}</h3>\n  <pre>${safeText}</pre>`;
+
+  document.getElementById('result').textContent = html;
+  document.getElementById('resultWrap').classList.add('visible');
+  document.getElementById('copiedMsg').classList.remove('visible');
+}
+
+function copyResult() {
+  const pre = document.getElementById('result');
+  if (!pre.textContent) return;
+
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    document.getElementById('copiedMsg').classList.add('visible');
+    setTimeout(() => document.getElementById('copiedMsg').classList.remove('visible'), 2000);
+  }).catch(() => {
+    alert('Не удалось скопировать. Выдели код и скопируй вручную.');
+  });
+}
+</script>
+</body>
+</html>
