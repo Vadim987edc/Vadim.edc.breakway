@@ -63,6 +63,28 @@
   box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(3px);
 }
+ .side-link {
+  position: fixed;
+  left: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: left center;
+  color: #b98aff;
+  text-decoration: none;
+  border: 1px solid #3a2c4a;
+  background: rgba(22, 16, 30, 0.85);
+  padding: .5rem 1rem;
+  border-radius: 6px;
+  font-family: Georgia, serif;
+  font-size: .95rem;
+  letter-spacing: .05em;
+  z-index: 20;
+  transition: 0.2s;
+}
+.side-link:hover {
+  background: rgba(185,138,255,0.2);
+  box-shadow: 0 0 18px rgba(185,138,255,0.35);
+}
 </style>
 </head>
 <body>
