@@ -26,11 +26,13 @@
   .subtitle { color: #8a7a9a; font-style: italic; margin-bottom: 2rem; }
   .stamp {
     position: fixed; top: 1rem; right: 1rem;
-    border: 2px solid #b98aff;
-    color: #ffffff;
-    padding: .2rem .6rem; font-size: .75rem;
+    border: 3px solid #b98aff;
+    color: #ffb3d9;
+    padding: .25rem .7rem; font-size: .8rem;
+    font-family: 'Times New Roman', Georgia, serif;
+    font-weight: bold;
     letter-spacing: .15em; transform: rotate(8deg);
-    font-family: monospace; z-index: 10;
+    z-index: 10;
     cursor: pointer;
     background: #2a1a3a;
     box-shadow: 0 0 15px rgba(185,138,255,0.6);
@@ -41,6 +43,10 @@
     background: #3a2a5a;
     box-shadow: 0 0 25px rgba(185,138,255,0.9);
     transform: rotate(8deg) scale(1.05);
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(185,138,255,0.5); }
+    50% { box-shadow: 0 0 22px rgba(185,138,255,0.9); }
   }
   @keyframes pulse {
     0%, 100% { box-shadow: 0 0 12px rgba(185,138,255,0.5); }
