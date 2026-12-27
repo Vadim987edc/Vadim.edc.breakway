@@ -63,27 +63,16 @@
   box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(3px);
 }
- .side-link {
-  position: fixed;
-  left: 1.5rem;
-  top: 50%;
-  transform: translateY(-50%) rotate(-90deg);
-  transform-origin: left center;
-  color: #b98aff;
-  text-decoration: none;
-  border: 1px solid #3a2c4a;
-  background: rgba(22, 16, 30, 0.85);
-  padding: .5rem 1rem;
-  border-radius: 6px;
-  font-family: Georgia, serif;
-  font-size: .95rem;
-  letter-spacing: .05em;
-  z-index: 20;
-  transition: 0.2s;
-}
+
 .side-link:hover {
   background: rgba(185,138,255,0.2);
   box-shadow: 0 0 18px rgba(185,138,255,0.35);
+}
+ @media (max-width: 600px) {
+  body { padding: 1rem; font-size: 0.95rem; }
+  h1 { font-size: 1.6rem; }
+  .btn { font-size: 0.9rem; padding: .45rem .7rem; }
+  #questions-block, #event-calendar { padding: 1rem !important; }
 }
 </style>
 </head>
@@ -94,9 +83,23 @@
   <h1>Наш дивный мир</h1>
   <p class="subtitle">Архив материалов. Дело № 001</p>
 </header>
- <a href="questions.html" class="side-link">Задать вопрос</a>
 
 <main>
+   <section id="questions-block" style="
+    text-align: center;
+    background: rgba(22, 16, 30, 0.85);
+    border: 1px solid #5a3a6a;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 0 25px rgba(185,138,255,0.35);
+  ">
+    <h2 style="color: #d6a8ff; margin-bottom: 1rem;">Есть вопрос?</h2>
+    <p style="color: #8a7a9a; font-style: italic; margin-bottom: 1rem;">
+      Спроси о мире Варётанны, о героях или о том, что будет дальше.
+    </p>
+    <a href="questions.html" class="btn" style="font-size: 1.1rem;">Задать вопрос →</a>
+  </section>
    <section id="event-calendar" style="
     text-align: center;
     background: rgba(22, 16, 30, 0.85);
@@ -106,7 +109,7 @@
     margin-bottom: 2rem;
     box-shadow: 0 0 25px rgba(185,138,255,0.25);
   ">
-    <h2 style="color: #b98aff; margin-bottom: 1rem;">🎄 Ивент-календарь</h2>
+    <h2 style="color: #b98aff; margin-bottom: 1rem;"> Ивент-календарь</h2>
     <p style="color: #8a7a9a; font-style: italic; margin-bottom: 1rem;">
       25 секретов из мира Варётанны. Открывается 25 декабря.
     </p>
