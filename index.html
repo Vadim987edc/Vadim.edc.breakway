@@ -77,8 +77,7 @@
 </style>
 </head>
 <body>
-<div class="stamp">СЕКРЕТНО</div>
-
+<div class="stamp" style="cursor:pointer;" onclick="showSecret()">СЕКРЕТНО</div>
 <header>
   <h1>Наш дивный мир</h1>
   <p class="subtitle">Архив материалов. Дело № 001</p>
@@ -129,5 +128,49 @@
   <p>Материалы дела. Распространению не подлежит.</p>
 </footer>
 
+ <div id="secretModal" style="
+  position:fixed; inset:0; background:rgba(5,3,8,0.88);
+  display:none; align-items:center; justify-content:center; z-index:100; padding:1rem;
+">
+  <div style="
+    background:#16101e; border:1px solid #3a2c4a; border-radius:10px;
+    max-width:520px; width:100%; padding:2rem; position:relative;
+    box-shadow:0 0 40px rgba(185,138,255,0.25);
+  ">
+    <button onclick="closeSecret()" style="
+      position:absolute; top:.8rem; right:1rem; background:none; border:none;
+      color:#8a7a9a; font-size:1.5rem; cursor:pointer;
+    ">×</button>
+    <h2 style="color:#b98aff; margin-bottom:1rem;">Секретная запись</h2>
+    <p id="secretText" style="color:#d8cfc2;"></p>
+  </div>
+</div>
+
+<script>
+const SECRETS = [
+  'За этой страницей следят. Но не инвексеры. Пока что.',
+  'Егор до сих пор не знает, что печенье в бардачке лежало всё это время.',
+  'На самом деле бункер — это просто очень большая коробка.',
+  'Если ты это читаешь — значит, у тебя есть время. У них его не было.',
+  'Варётанна однажды сказала: «Культурно не получится». И это было пророчество.',
+  'Штамп «СЕКРЕТНО» поставлен вручную. Никто не проверял.',
+  'Гродно всё ещё стоит. Просто никто не смотрит.',
+  'Ты же понимаешь, что это не конец?'
+];
+
+function showSecret() {
+  const text = SECRETS[Math.floor(Math.random() * SECRETS.length)];
+  document.getElementById('secretText').textContent = text;
+  document.getElementById('secretModal').style.display = 'flex';
+}
+
+function closeSecret() {
+  document.getElementById('secretModal').style.display = 'none';
+}
+
+document.getElementById('secretModal').addEventListener('click', (e) => {
+  if (e.target.id === 'secretModal') closeSecret();
+});
+</script>
 </body>
 </html>
