@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Выживи в Гродно — Наш дивный мир</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b0810; color: #d8cfc2;
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.75; padding: 2rem 1.2rem;
+    max-width: 800px; margin: 0 auto; min-height: 100vh;
+    background-image:
+      linear-gradient(rgba(11, 8, 16, 0.85), rgba(11, 8, 16, 0.95)),
+      url('background.jpg.png');
+    background-size: cover; background-position: center; background-attachment: fixed;
+  }
+  h1 { color: #b98aff; font-size: 2rem; margin-bottom: .5rem; }
+  .subtitle { color: #8a7a9a; font-style: italic; margin-bottom: 2rem; }
+  .btn {
+    color: #b98aff; text-decoration: none;
+    border: 1px solid #3a2c4a; padding: .6rem 1.1rem;
+    border-radius: 4px; background: rgba(185,138,255,0.08);
+    display: inline-block; margin-bottom: 1.5rem;
+    cursor: pointer; font-family: inherit; font-size: 1rem;
+  }
+  .btn:hover { background: rgba(185,138,255,0.2); }
+
+  .game-box {
+    background: rgba(22, 16, 30, 0.85);
+    border: 1px solid #3a2c4a;
+    border-radius: 10px;
+    padding: 1.8rem;
+    box-shadow: 0 0 25px rgba(185,138,255,0.2);
+  }
+  .step-text { font-size: 1.15rem; margin-bottom: 1.2rem; }
+  .choice-btn {
+    display: block; width: 100%;
+    margin: .6rem 0; padding: .8rem 1rem;
+    background: rgba(185,138,255,0.1);
+    border: 1px solid #3a2c4a;
+    color: #e0d2ff; font-family: inherit; font-size: 1rem;
+    border-radius: 6px; cursor: pointer; text-align: left;
+    transition: 0.2s;
+  }
+  .choice-btn:hover { background: rgba(185,138,255,0.25); }
+  .result-title { color: #b98aff; font-size: 1.4rem; margin-bottom: 1rem; }
+  footer { margin-top: 3rem; border-top: 1px solid #2a2035; padding-top: 1rem;
+    color: #6b5f7a; font-size: .85rem; font-style: italic; }
+</style>
+</head>
+<body>
+<a class="btn" href="index.html">← На главную</a>
+
+<h1>Выживи в Гродно</h1>
+<p class="subtitle">Небольшая интерактивная история. Твой выбор решает всё.</p>
+
+<div class="game-box" id="game"></div>
+
+<footer>
+  <p>Материалы дела. Распространению не подлежит.</p>
+</footer>
+
+<script>
+const steps = [
+  {
+    text: 'Ты в квартире на втором этаже. Небо за окном стало фиолетовым, слышен гул. Что делаешь?',
+    choices: [
+      { label: 'Остаюсь и смотрю в окно', next: 1 },
+      { label: 'Хватаю вещи и бегу к выходу', next: 2 },
+      { label: 'Прячусь в ванной', next: 3 }
+    ]
+  },
+  {
+    text: 'Гроздь над городом пульсирует. В окно видно, как с неё отделяются ягоды-капсулы. Ты замираешь...',
+    choices: [
+      { label: 'Слишком поздно — капсула падает рядом', next: 4 },
+      { label: 'Наконец отмираю и бегу', next: 2 }
+    ]
+  },
+  {
+    text: 'Ты выбегаешь на улицу. Вокруг стоят люди, все смотрят вверх. Воздух гудит.',
+    choices: [
+      { label: 'Бежать к военным на блокпост', next: 5 },
+      { label: 'Вернуться в подъезд и спрятаться в подвале', next: 6 },
+      { label: 'Забежать в ближайший магазин', next: 8 }
+    ]
+  },
+  {
+    text: 'Ты в ванной, заперся. Снаружи — взрывы, крики, звон стекла. Пол дрожит.',
+    choices: [
+      { label: 'Сидеть и ждать, пока всё стихнет', next: 7 },
+      { label: 'Выскочить и бежать', next: 2 }
+    ]
+  },
+  {
+    text: 'Ты слишком долго смотрел. Капсула раскрылась рядом с домом. Всё, что ты успел — закрыть глаза.',
+    choices: [
+      { label: 'Конец', end: true, result: 'Ты не успел. Инвексеры не ждут.' }
+    ]
+  },
+  {
+    text: 'Ты добежал до блокпоста. Солдаты сажают тебя в грузовик и везут за город.',
+    choices: [
+      { label: 'Ехать с военными', next: 9 },
+      { label: 'Сойти по дороге и идти своим путём', next: 10 }
+    ]
+  },
+  {
+    text: 'Ты спрятался в подвале. Сверху — грохот. Через несколько часов всё стихает.',
+    choices: [
+      { label: 'Выйти и посмотреть', next: 5 },
+      { label: 'Остаться в подвале', end: true, result: 'Ты просидел в подвале слишком долго. Когда ты вышел — город был уже не тот.' }
+    ]
+  },
+  {
+    text: 'Магазин разграблен, но кое-что осталось. На полке — печенье, в углу — старый автомат. Что берёшь?',
+    choices: [
+      { label: 'Автомат', next: 11 },
+      { label: 'Печенье', next: 12 },
+      { label: 'И то, и другое', next: 13 }
+    ]
+  },
+  {
+    text: 'Грузовик едет через разрушенный город. Вдали — дым, где-то горят машины. Военные говорят, что лагерь рядом.',
+    choices: [
+      { label: 'Остаться в лагере', next: 14 },
+      { label: 'Уйти в город искать своих', next: 15 }
+    ]
+  },
+  {
+    text: 'Ты идёшь один по пустой трассе. Впереди — развилка. Куда?',
+    choices: [
+      { label: 'На запад, к границе', next: 16 },
+      { label: 'В лес, искать бункер', next: 17 }
+    ]
+  },
+  {
+    text: 'Ты взял автомат. Патронов немного. На улице — тишина. Слышны шаги.',
+    choices: [
+      { label: 'Спрятаться и ждать', next: 18 },
+      { label: 'Выйти навстречу', next: 19 }
+    ]
+  },
+  {
+    text: 'Ты взял печенье. Оно единственное, что осталось съедобного. Впереди — длинная дорога.',
+    choices: [
+      { label: 'Идти дальше', next: 20 },
+      { label: 'Сесть и съесть печенье', next: 21 }
+    ]
+  },
+  {
+    text: 'Ты взял всё. Рюкзак тяжёлый, но ты готов.',
+    choices: [
+      { label: 'Идти к блокпосту', next: 5 },
+      { label: 'Спрятаться в подвале', next: 6 }
+    ]
+  },
+  {
+    text: 'Лагерь. Палатки, люди, военные. Тебе дают место и немного еды.',
+    choices: [
+      { label: 'Остаться', end: true, result: 'Ты остался в лагере. Ты выжил, но город остался позади.' },
+      { label: 'Пойти искать Варётанну', next: 22 }
+    ]
+  },
+  {
+    text: 'Ты идёшь по разрушенным улицам. В одном из домов — следы борьбы. И кристаллы на стенах.',
+    choices: [
+      { label: 'Войти внутрь', next: 23 },
+      { label: 'Пройти мимо', next: 10 }
+    ]
+  },
+  {
+    text: 'Ты идёшь на запад. Впереди — граница. Там, говорят, ещё держат оборону.',
+    choices: [
+      { label: 'Прорываться', end: true, result: 'Ты пересёк границу. Ты выжил. Но это только начало.' },
+      { label: 'Остаться в лесу', end: true, result: 'Ты остался в лесу. Никто не знает, что с тобой стало.' }
+    ]
+  },
+  {
+    text: 'Ты идёшь в лес. Старый бункер где-то здесь. Но дорога почти исчезла.',
+    choices: [
+      { label: 'Искать дальше', next: 24 },
+      { label: 'Повернуть назад', next: 10 }
+    ]
+  },
+  {
+    text: 'Ты спрятался. Шаги приближаются. Из-за угла выходит инвексер.',
+    choices: [
+      { label: 'Стрелять', next: 25 },
+      { label: 'Ждать', next: 26 }
+    ]
+  },
+  {
+    text: 'Ты вышел навстречу. Это человек. Он тоже выживает.',
+    choices: [
+      { label: 'Идти вместе', end: true, result: 'Вы пошли вместе. Вдвоём легче. Ты выжил.' },
+      { label: 'Разойтись', end: true, result: 'Вы разошлись. Каждый сам за себя. Ты выжил.' }
+    ]
+  },
+  {
+    text: 'Ты идёшь дальше. Впереди — разрушенный город и фиолетовое небо.',
+    choices: [
+      { label: 'Идти в город', next: 15 },
+      { label: 'Остаться в поле', end: true, result: 'Ты остался в поле. Один. Навсегда.' }
+    ]
+  },
+  {
+    text: 'Ты съел печенье. Сил прибавилось.',
+    choices: [
+      { label: 'Идти дальше', next: 20 }
+    ]
+  },
+  {
+    text: 'Ты идёшь по следам. Впереди — здание, где когда-то была школа. Там могут быть люди.',
+    choices: [
+      { label: 'Войти', next: 27 },
+      { label: 'Обойти стороной', next: 10 }
+    ]
+  },
+  {
+    text: 'Внутри — темно. На полу — следы крови. В углу кто-то сидит.',
+    choices: [
+      { label: 'Подойти ближе', next: 28 },
+      { label: 'Уйти', next: 10 }
+    ]
+  },
+  {
+    text: 'Ты находишь старый бункер. Дверь заперта. Ты стучишь.',
+    choices: [
+      { label: 'Стучать ещё', next: 29 },
+      { label: 'Уйти', next: 10 }
+    ]
+  },
+  {
+    text: 'Ты стреляешь. Инвексер падает. Но шум привлёк других.',
+    choices: [
+      { label: 'Бежать', next: 10 },
+      { label: 'Стоять до конца', end: true, result: 'Ты стоял до конца. Тебя запомнят.' }
+    ]
+  },
+  {
+    text: 'Ты ждёшь. Инвексер проходит мимо, не заметив тебя.',
+    choices: [
+      { label: 'Выдохнуть и идти дальше', next: 10 }
+    ]
+  },
+  {
+    text: 'Внутри — люди. Они напуганы. Но они живы.',
+    choices: [
+      { label: 'Остаться с ними', end: true, result: 'Ты остался с ними. Ты выжил.' },
+      { label: 'Идти дальше', next: 10 }
+    ]
+  },
+  {
+    text: 'Это раненый. Он смотрит на тебя. Ты можешь помочь.',
+    choices: [
+      { label: 'Помочь', end: true, result: 'Ты помог. Он выжил. И ты тоже.' },
+      { label: 'Уйти', end: true, result: 'Ты ушёл. Он остался. Ты выжил.' }
+    ]
+  },
+  {
+    text: 'Дверь открывается. На пороге — человек с сединой. «Кто там?» — «Свои».',
+    choices: [
+      { label: 'Войти', end: true, result: 'Ты вошёл в бункер. Ты выжил.' },
+      { label: 'Уйти', next: 10 }
+    ]
+  }
+];
+
+let current = 0;
+
+function render() {
+  const step = steps[current];
+  const game = document.getElementById('game');
+  game.innerHTML = `<div class="step-text">${step.text}</div>`;
+  step.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice.label;
+    btn.onclick = () => {
+      if (choice.end) {
+        game.innerHTML = `<div class="result-title">Финал</div><p>${choice.result}</p>
+          <button class="choice-btn" onclick="restart()">Начать заново</button>`;
+      } else {
+        current = choice.next;
+        render();
+      }
+    };
+    game.appendChild(btn);
+  });
+}
+
+function restart() {
+  current = 0;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
