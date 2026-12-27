@@ -26,18 +26,25 @@
   .subtitle { color: #8a7a9a; font-style: italic; margin-bottom: 2rem; }
   .stamp {
     position: fixed; top: 1rem; right: 1rem;
-    border: 2px solid #b98aff; color: #e0d2ff;
+    border: 2px solid #b98aff;
+    color: #ffffff;
     padding: .2rem .6rem; font-size: .75rem;
     letter-spacing: .15em; transform: rotate(8deg);
-    opacity: .9; font-family: monospace; z-index: 10;
+    font-family: monospace; z-index: 10;
     cursor: pointer;
-    background: rgba(185,138,255,0.12);
-    box-shadow: 0 0 12px rgba(185,138,255,0.35);
+    background: #2a1a3a;
+    box-shadow: 0 0 15px rgba(185,138,255,0.6);
     transition: 0.2s;
+    animation: pulse 2.5s infinite;
   }
   .stamp:hover {
-    background: rgba(185,138,255,0.3);
-    box-shadow: 0 0 20px rgba(185,138,255,0.7);
+    background: #3a2a5a;
+    box-shadow: 0 0 25px rgba(185,138,255,0.9);
+    transform: rotate(8deg) scale(1.05);
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(185,138,255,0.5); }
+    50% { box-shadow: 0 0 22px rgba(185,138,255,0.9); }
   }
   .toc { list-style: none; margin: 1.5rem 0; }
   .toc li { margin: .8rem 0; border-bottom: 1px dashed #3a2c4a; padding-bottom: .5rem; }
